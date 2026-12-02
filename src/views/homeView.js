@@ -1,5 +1,7 @@
 import { StatusBadge } from '../components/StatusBadge.js'
+import { ApiConnectionCheck } from '../components/ApiConnectionCheck.js'
 import logoUrl from '../images/CitasApp_ Calendario y reloj inteligentes.png'
+import { initializeConnectionCheck } from './connectionCheckView.js'
 
 export function renderHomeView(root) {
   root.innerHTML = `
@@ -9,7 +11,7 @@ export function renderHomeView(root) {
           <span class="brand-mark" aria-hidden="true">C</span>
           <span>Citas<span class="brand-accent">App</span></span>
         </a>
-        <span class="topbar-note"><span class="topbar-dot"></span> Proyecto académico · Día 1 de 5</span>
+        <span class="topbar-note"><span class="topbar-dot"></span> Proyecto académico · Día 2 de 5</span>
       </header>
 
       <section class="hero" aria-labelledby="page-title">
@@ -17,12 +19,12 @@ export function renderHomeView(root) {
           <p class="eyebrow">Agenda · Gestiona · Organiza</p>
           <h1 id="page-title">Tus citas,<br /><span>en orden.</span></h1>
           <p class="hero-description">
-            CitasApp te ayuda a tener cada cita bajo control. Estamos preparando
-            la conexión con la API para que pronto puedas gestionarlas desde aquí.
+            CitasApp te ayuda a tener cada cita bajo control. Conecta con la API
+            oficial y comprueba la lectura de tu perfil desde esta página.
           </p>
           <div class="hero-status">
-            ${StatusBadge({ label: 'Conexión en preparación' })}
-            <span class="hero-meta">10 operaciones de la API documentadas</span>
+            ${StatusBadge({ label: 'Cliente API preparado' })}
+            <a class="hero-link" href="#connection-check">Probar conexión <span aria-hidden="true">↓</span></a>
           </div>
         </div>
         <div class="hero-art">
@@ -40,8 +42,8 @@ export function renderHomeView(root) {
           <span class="card-icon" aria-hidden="true">01</span>
           <div>
             <span class="card-label">Fase actual</span>
-            <strong>Preparando la base</strong>
-            <span class="card-detail">Inventario y estructura inicial</span>
+            <strong>Servicios separados</strong>
+            <span class="card-detail">HTTP centralizado con fetch</span>
           </div>
         </article>
         <article class="overview-card">
@@ -56,11 +58,13 @@ export function renderHomeView(root) {
           <span class="card-icon card-icon--outline" aria-hidden="true">→</span>
           <div>
             <span class="card-label">Lo que viene</span>
-            <strong>Conectar la API</strong>
-            <span class="card-detail">El siguiente paso del proyecto</span>
+            <strong>Probar tu perfil</strong>
+            <span class="card-detail">Inicio de sesión y consulta real</span>
           </div>
         </article>
       </section>
+
+      <div id="connection-check">${ApiConnectionCheck()}</div>
 
       <section class="next-step" aria-labelledby="next-step-title">
         <div class="next-step-icon" aria-hidden="true">
@@ -70,10 +74,11 @@ export function renderHomeView(root) {
         </div>
         <div class="next-step-copy">
           <p class="eyebrow">Un buen comienzo</p>
-          <h2 id="next-step-title">Primero, conocer cada detalle.</h2>
+          <h2 id="next-step-title">Todas las rutas usan el mismo cliente.</h2>
           <p>
-            La integración parte de las rutas y respuestas reales del backend.
-            Consulta <code>API_ENDPOINTS.md</code> para ver el inventario y su estado.
+            Cada recurso tiene su servicio; errores HTTP, respuestas vacías y
+            fallos de red se manejan de forma común. Consulta <code>API_ENDPOINTS.md</code>
+            para ver la cobertura y las instrucciones de prueba.
           </p>
         </div>
         ${StatusBadge({ label: 'Pendiente', tone: 'neutral' })}
@@ -81,8 +86,10 @@ export function renderHomeView(root) {
 
       <footer class="footer">
         <a class="footer-brand" href="/" aria-label="CitasApp, inicio">Citas<span>App</span></a>
-        <span>JavaScript · Vite · Preparado para conectar con la API</span>
+        <span>JavaScript · Vite · API Flask en configuración local</span>
       </footer>
     </main>
   `
+
+  initializeConnectionCheck(root)
 }
