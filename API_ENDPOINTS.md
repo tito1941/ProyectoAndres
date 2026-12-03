@@ -63,11 +63,12 @@ Marca los estados de integración y prueba por separado:
 2. Desde la raíz del frontend, crea la configuración local si aún no existe: `Copy-Item .env.example .env` (PowerShell).
 3. Comprueba que `.env` contiene `VITE_API_BASE_URL=http://localhost:5001`. El archivo no se versiona; `.env.example` solo contiene esta URL local, no credenciales.
 4. Arranca Vite con `npm run dev` y abre la URL que muestra la terminal.
-5. En «Comprueba la conexión con la API», introduce credenciales de una cuenta existente. El formulario llama `POST /login` con `{ "username": "...", "password": "..." }`, toma `access_token` en memoria y después consulta `GET /profile` con `Authorization: Bearer <token>`.
-6. La respuesta del perfil aparece en pantalla. El formulario borra la contraseña tras enviarla; «Cerrar sesión» borra el token de memoria. No se guarda ninguno de los dos en el navegador.
-7. Si no tienes cuenta, regístrala con `POST /register` desde Swagger y vuelve al paso 5. Para la comprobación de conexión no se crean centros ni citas.
+5. En el acceso de CitasApp, inicia sesión con una cuenta existente. El formulario llama `POST /login` con `{ "username": "...", "password": "..." }`, toma `access_token` en memoria y después consulta `GET /profile`, `GET /date/getByUser` y `GET /centers` con `Authorization: Bearer <token>`.
+6. El panel muestra el perfil, las citas reales de esa cuenta y los centros que devuelve el backend. La contraseña se borra al enviar el formulario; «Salir» elimina el token de memoria. No se guarda ninguno de los dos en el navegador.
+7. Si no tienes cuenta, usa «Crear cuenta» en la propia página. Envía los campos del formulario a `POST /register`; al completarse, vuelve al acceso para iniciar sesión. No se crean datos de prueba automáticamente.
+8. En «Pedir una cita», elige centro, fecha y hora en punto. La acción llama `POST /date/create` y vuelve a leer las citas del usuario. La cancelación pide confirmación y después llama `POST /date/delete`. Son acciones reales sobre la cuenta y el backend.
 
-El cliente central maneja errores de red, estados HTTP no satisfactorios, JSON inválido, texto y cuerpos vacíos. `POST /login` y `GET /profile` conforman la prueba visual de extremo a extremo. Una respuesta `401` de una llamada protegida sin token solo comprueba que el servidor responde y exige autorización; no se considera prueba de éxito autenticado.
+El cliente central maneja errores de red, estados HTTP no satisfactorios, JSON inválido, texto y cuerpos vacíos. Un `401` con credenciales inválidas confirma el manejo de errores, pero el éxito del flujo autenticado de perfil y citas requiere probarlo con una cuenta válida. Las operaciones de reserva y cancelación deben probarse solo si se acepta modificar datos reales.
 
 ## Fuentes consultadas
 
