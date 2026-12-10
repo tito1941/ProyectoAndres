@@ -7,6 +7,13 @@ function expectMessage(result, endpoint) {
   return result
 }
 
+function expectArray(result, endpoint) {
+  if (!Array.isArray(result)) {
+    throw new ApiError(`La respuesta de ${endpoint} no es una lista válida.`)
+  }
+  return result
+}
+
 export function createAppointment(appointment) {
   return request('/date/create', {
     method: 'POST',
@@ -15,16 +22,18 @@ export function createAppointment(appointment) {
   }).then((result) => expectMessage(result, '/date/create'))
 }
 
-export function getAppointmentsByDay(day) {
-  return request('/date/getByDay', {
+export async function getAppointmentsByDay(day) {
+  const result = await request('/date/getByDay', {
     method: 'POST',
     body: { day },
     requiresAuth: true,
   })
+  return expectArray(result, '/date/getByDay')
 }
 
-export function getMyAppointments() {
-  return request('/date/getByUser', { requiresAuth: true })
+export async function getMyAppointments() {
+  const result = await request('/date/getByUser', { requiresAuth: true })
+  return expectArray(result, '/date/getByUser')
 }
 
 export function cancelAppointment({ date, center }) {
@@ -35,6 +44,7 @@ export function cancelAppointment({ date, center }) {
   }).then((result) => expectMessage(result, '/date/delete'))
 }
 
-export function getAllAppointments() {
-  return request('/dates', { requiresAuth: true })
+export async function getAllAppointments() {
+  const result = await request('/dates', { requiresAuth: true })
+  return expectArray(result, '/dates')
 }

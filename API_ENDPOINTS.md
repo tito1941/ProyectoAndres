@@ -1,6 +1,6 @@
 # Inventario de endpoints — API Citas Flask
 
-Este inventario se mantiene desde el **Día 1**. Las rutas se han contrastado con el código publicado y con Swagger en ejecución. La capa de servicios ya tiene funciones para las 10 operaciones; las pruebas autenticadas de cada una siguen pendientes.
+Este inventario se mantiene desde el **Día 1**. Las rutas se han contrastado con el código publicado y con Swagger en ejecución. En el Día 4 se han auditado las 10 operaciones: todas tienen servicio HTTP, 7 están disponibles desde la interfaz de paciente y 3 se mantienen deliberadamente fuera de ella por falta de permisos/roles adecuados. Las pruebas satisfactorias con una cuenta autenticada siguen pendientes.
 
 ## Ejecución del backend y Swagger
 
@@ -8,6 +8,7 @@ Este inventario se mantiene desde el **Día 1**. Las rutas se han contrastado co
 - El README anuncia Swagger en **http://localhost:5001/apidocs/**. La aplicación configura la UI en `/apidocs/` y la especificación en `/apispec_1.json`.
 - Para ejecución local sin Docker, el README indica instalar `requirements.txt`, configurar MongoDB e iniciar `python application.py`. Esa ruta de ejecución no fija host ni puerto en el código de entrada; la URL alcanzable en ese modo queda **pendiente de verificar en ejecución**.
 - Swagger se comprobó en ejecución: `GET http://localhost:5001/apidocs/` y `GET http://localhost:5001/apispec_1.json` respondieron `200`. La especificación en vivo contiene las 10 operaciones de este inventario.
+- Recuento contrastado con la especificación viva el 10/12/2026: 10 rutas/métodos únicos; no se encontraron operaciones adicionales ni métodos PUT/PATCH/DELETE.
 - `GET http://localhost:5001/date/getByUser` sin cabecera de autorización respondió `401` con `{"msg":"Missing Authorization Header"}`. Esto confirma en vivo que el endpoint está protegido; todavía no se ha probado una respuesta autenticada con datos.
 - El preflight CORS para `Authorization` respondió `200` e incluyó `Access-Control-Allow-Headers: authorization`. La prueba desde el formulario con un usuario de prueba inexistente alcanzó `POST /login` y mostró el `401` JSON `{"error":"Credenciales incorrectas"}` del backend.
 - El navegador obtiene la URL base de `VITE_API_BASE_URL`. Para el backend local, copia `.env.example` a `.env`; el `.env` local está excluido de Git.
@@ -23,39 +24,50 @@ Este inventario se mantiene desde el **Día 1**. Las rutas se han contrastado co
 
 ## Endpoints
 
-| Estado en Día 3 | Método y ruta | Propósito | Parámetros | Body JSON | Respuesta esperada | JWT | Fuente |
+| Estado en Día 4 | Método y ruta | Propósito | Parámetros | Body JSON | Respuesta esperada | JWT | Fuente |
 |---|---|---|---|---|---|---|---|
 | Implementado en interfaz | `POST /login` | Iniciar sesión y obtener token | Ninguno | Requeridos: `username`, `password` (string) | `200`: `{ access_token }`; `401`: `{ error }`; código también devuelve `400` si falta JSON | No en el código | [auth/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/auth/routes.py) |
 | Implementado en interfaz | `POST /register` | Registrar usuario | Ninguno | Requeridos: `username`, `password` (string). Opcionales: `name`, `lastname`, `email`, `phone` (string), `date` (string DD/MM/YYYY) | `201`: `{ msg }`; errores `400` (JSON/fecha), `409` (username duplicado), `422` (faltan campos) | No en el código | [auth/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/auth/routes.py) |
-| Servicio implementado; interfaz pendiente | `POST /centers` | Crear centro médico | Ninguno | Requeridos: `name`, `address` (string). Opcional: `phone` (string) | `201`: `{ msg }`; `400` (JSON), `409` (nombre existente), `422` (campos requeridos) | Sí | [centros/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/centros/routes.py) |
+| Servicio implementado; interfaz bloqueada | `POST /centers` | Crear centro médico | Ninguno | Requeridos: `name`, `address` (string). Opcional: `phone` (string) | `201`: `{ msg }`; `400` (JSON), `409` (nombre existente), `422` (campos requeridos) | Sí; no se define rol | [centros/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/centros/routes.py) |
 | Implementado en interfaz | `GET /centers` | Obtener todos los centros | Ninguno | No aplica | `200`: array de objetos con `name`, `address` y `phone` cuando exista | Sí | [centros/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/centros/routes.py) |
 | Implementado en interfaz | `GET /profile` | Obtener perfil del usuario autenticado | Ninguno | No aplica | `200`: objeto con `username`, `name`, `lastname`, `email`, `phone`, `date`; `404`: `{ error }` si no existe | Sí | [usuarios/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/usuarios/routes.py) |
 | Implementado en interfaz | `POST /date/create` | Reservar una cita | Ninguno | Requeridos: `center` (string), `date` (string DD/MM/YYYY HH:00:00) | `201`: `{ msg }`; `400` (JSON, fecha o centro), `409` (franja ocupada), `422` (campos requeridos) | Sí | [citas/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/citas/routes.py) |
-| Pendiente en interfaz | `POST /date/getByDay` | Consultar citas de un día | Ninguno | Requerido: `day` (string DD/MM/YYYY) | `200`: array de citas con `username`, `date`, `center`; `400`: JSON/fecha ausente o inválida | Sí | [citas/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/citas/routes.py) |
+| Servicio implementado; interfaz bloqueada | `POST /date/getByDay` | Consultar citas de un día | Ninguno | Requerido: `day` (string DD/MM/YYYY) | `200`: array de citas con `username`, `date`, `center`; `400`: JSON/fecha ausente o inválida | Sí; no se define rol | [citas/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/citas/routes.py) |
 | Implementado en interfaz | `GET /date/getByUser` | Consultar citas activas del usuario autenticado | Ninguno | No aplica | `200`: array de citas con `username`, `date`, `center`, `created_at` | Sí | [citas/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/citas/routes.py) |
 | Implementado en interfaz | `POST /date/delete` | Cancelar una cita propia | Ninguno | Requeridos: `date` (DD/MM/YYYY HH:00:00), `center` (string) | `200`: `{ msg }`; `400` (JSON/fecha), `401` (no es del usuario), `404` (no encontrada; según implementación), `422` (campos requeridos) | Sí | [citas/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/citas/routes.py) |
-| Pendiente en interfaz | `GET /dates` | Obtener todas las citas activas | Ninguno | No aplica | `200`: array de citas con `username`, `date`, `center`, `created_at` | Sí | [citas/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/citas/routes.py) |
+| Servicio implementado; interfaz bloqueada | `GET /dates` | Obtener todas las citas activas | Ninguno | No aplica | `200`: array de citas con `username`, `date`, `center`, `created_at` | Sí; no se define rol | [citas/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/citas/routes.py) |
 
 ## Seguimiento de integración y pruebas
 
-- **Pendiente**: el endpoint todavía no tiene una acción accesible desde la interfaz.
-- **Implementado**: la vista ofrece la acción y utiliza el servicio indicado.
-- **Probado**: petición real satisfactoria verificada y contrastada con Swagger. Las pruebas negativas (por ejemplo, `401` sin token) se describen en el resultado, pero no marcan el endpoint como probado.
+- **Implementado en interfaz**: existe una acción accesible desde la pantalla y usa el servicio correspondiente.
+- **Solo servicio**: la llamada está implementada, pero deliberadamente no se expone en la interfaz.
+- **Bloqueado**: falta autorización de rol/permiso en el contrato de la API para exponer la acción sin riesgos.
+- **Probado**: petición real satisfactoria con cuenta válida, contrastada con Swagger. Una respuesta negativa esperada no cuenta como prueba satisfactoria.
 
-| Endpoint | Vista/acción | Servicio | Implementado | Probado | Resultado de la prueba real |
-|---|---|---|---:|---:|---|
-| `POST /login` | Formulario «Iniciar sesión» | `src/services/authService.js` | [x] | [ ] | El navegador envió credenciales de prueba no válidas y recibió el `401` JSON esperado; login válido pendiente |
-| `POST /register` | Formulario «Crear cuenta» | `src/services/authService.js` | [x] | [ ] | Pendiente de probar con una cuenta de prueba; crea datos en el backend |
-| `POST /centers` | Sin formulario en Día 3; operación de gestión pendiente para Día 4 | `src/services/centerService.js` | [ ] | [ ] | La función de servicio existe; no se ha enviado una petición real |
-| `GET /centers` | Selector de reserva y directorio desplegable de centros | `src/services/centerService.js` | [x] | [ ] | Pendiente de probar con JWT válido |
-| `GET /profile` | Nombre de bienvenida del panel | `src/services/userService.js` | [x] | [ ] | Requiere login válido; aún no probado con una cuenta autenticada |
-| `POST /date/create` | Formulario «Pedir una cita» | `src/services/appointmentService.js` | [x] | [ ] | Pendiente de probar; reserva datos reales en el backend |
-| `POST /date/getByDay` | Sin vista en Día 3 | `src/services/appointmentService.js` | [ ] | [ ] | La ruta devuelve citas con `username`; se difiere su exposición en la vista de paciente porque el resultado no está limitado al usuario autenticado |
-| `GET /date/getByUser` | Listado «Mis citas» y detalle expandible de cada cita | `src/services/appointmentService.js` | [x] | [ ] | Sin JWT devuelve el `401 Missing Authorization Header` esperado; resultado autenticado pendiente |
-| `POST /date/delete` | Botón «Cancelar cita» con confirmación y recarga | `src/services/appointmentService.js` | [x] | [ ] | Pendiente de probar; modifica datos reales y exige confirmar antes de ejecutarse |
-| `GET /dates` | Sin vista en Día 3 | `src/services/appointmentService.js` | [ ] | [ ] | Se difiere del panel de paciente: devuelve citas de todos los usuarios; revisar el uso en Día 4 |
+| Método y ruta | Servicio | Pantalla/acción | Auth del código | Estado de integración | Probado satisfactoriamente | Evidencia/bloqueo |
+|---|---|---|---|---|---:|---|
+| `POST /login` | `src/services/authService.js` | Formulario «Iniciar sesión» | No requiere JWT | Implementado en interfaz | [ ] | Una petición previa con credenciales inválidas recibió el `401` JSON esperado; inicio válido pendiente |
+| `POST /register` | `src/services/authService.js` | Formulario «Crear cuenta» | No requiere JWT | Implementado en interfaz | [ ] | Pendiente con una cuenta de prueba; crea una cuenta persistente |
+| `GET /centers` | `src/services/centerService.js` | Selector de reserva y directorio desplegable | JWT | Implementado en interfaz | [ ] | Pendiente de respuesta con JWT válido |
+| `POST /centers` | `src/services/centerService.js` | Sin acción visible | JWT; sin rol definido | Solo servicio; bloqueado en interfaz | [ ] | Crea una entrada compartida. No se expone a pacientes al no existir autorización de gestión en el backend |
+| `GET /profile` | `src/services/userService.js` | Nombre de bienvenida del panel | JWT | Implementado en interfaz | [ ] | Pendiente de login válido |
+| `POST /date/create` | `src/services/appointmentService.js` | Formulario «Pedir una cita» | JWT | Implementado en interfaz | [ ] | Pendiente; crea una cita persistente y debe probarse con datos autorizados |
+| `POST /date/getByDay` | `src/services/appointmentService.js` | Sin acción visible | JWT; sin rol definido | Solo servicio; bloqueado en interfaz | [ ] | Swagger confirma que devuelve `username`, fecha y centro para citas del día; no se limita al usuario autenticado |
+| `GET /date/getByUser` | `src/services/appointmentService.js` | Listado «Mis citas» y detalle expandible | JWT | Implementado en interfaz | [ ] | Sin JWT se confirmó `401 Missing Authorization Header`; resultado autenticado pendiente |
+| `POST /date/delete` | `src/services/appointmentService.js` | Cancelar cita, confirmación y recarga | JWT | Implementado en interfaz | [ ] | Pendiente; acción destructiva sobre datos reales |
+| `GET /dates` | `src/services/appointmentService.js` | Sin acción visible | JWT; sin rol definido | Solo servicio; bloqueado en interfaz | [ ] | Swagger confirma que devuelve citas activas con usernames de todo el sistema |
 
-No hay un endpoint de detalle individual de cita: «Ver detalles» expande los campos recibidos por `GET /date/getByUser`; no genera una petición ni una ruta inventada. `POST /date/getByDay` y `GET /dates` no se exponen en la interfaz de paciente mientras sus respuestas incluyan citas de otros usuarios. Tener JWT no equivale a tener un rol de administrador ni reemplaza la autorización del backend.
+### Resultado de cobertura
+
+- Endpoints confirmados en Swagger: **10**.
+- Endpoints con función de servicio: **10/10**.
+- Endpoints expuestos en la interfaz de paciente: **7/10**.
+- Endpoints no expuestos por falta de permisos/roles de gestión: **3** (`POST /centers`, `POST /date/getByDay`, `GET /dates`).
+- Endpoints probados satisfactoriamente con cuenta válida: **0/10**. Hay comprobaciones negativas previas para `POST /login` (credenciales inválidas) y `GET /date/getByUser` (sin JWT); no se cuentan como operaciones satisfactorias.
+
+La selección de no exponer operaciones globales evita inventar un rol de administrador en frontend: el backend solo comprueba JWT y no define autorización administrativa. Para desbloquearlas, el backend debe aplicar permisos de gestión; una condición visual o un filtro en el navegador no protegería estos datos.
+
+No hay un endpoint de detalle individual de cita: «Ver detalles» expande los campos recibidos por `GET /date/getByUser`; no genera una petición ni una ruta inventada.
 
 ## Cliente HTTP y comprobación manual
 
@@ -68,8 +80,27 @@ No hay un endpoint de detalle individual de cita: «Ver detalles» expande los c
 7. Si no tienes cuenta, usa «Crear cuenta» en la propia página. Envía los campos del formulario a `POST /register`; al completarse, vuelve al acceso para iniciar sesión. No se crean datos de prueba automáticamente.
 8. En «Mis citas», expande «Ver detalles» en una cita para consultar los campos recibidos por `GET /date/getByUser`; en «Pedir una cita», abre «Ver centros disponibles» para revisar las direcciones y teléfonos devueltos por `GET /centers`.
 9. En «Pedir una cita», elige centro, fecha y hora en punto. La acción llama `POST /date/create` y vuelve a leer las citas del usuario. La cancelación pide confirmación y después llama `POST /date/delete`. Son acciones reales sobre la cuenta y el backend.
+10. Para probar operaciones que escriben datos, usa solo una instancia de desarrollo y datos de prueba. `POST /centers` puede crear un centro compartido, `POST /register` crea una cuenta, `POST /date/create` crea una cita y `POST /date/delete` la cancela.
+11. Para ejecutar una operación manual disponible en Swagger, abre `http://localhost:5001/apidocs/` e inicia sesión en la app para obtener JWT en la sesión actual. Usa el botón Authorize de Swagger y no guardes ni publiques el token. `POST /date/getByDay` requiere `{"day":"DD/MM/YYYY"}`; `GET /dates` no tiene body. Estas dos consultas y `POST /centers` no se exponen en CitasApp hasta que el backend defina permisos de gestión. Para comprobarlas de forma segura, usa exclusivamente una base de datos de desarrollo sin datos personales reales.
 
 El cliente central maneja errores de red, estados HTTP no satisfactorios, JSON inválido, texto y cuerpos vacíos. Los mensajes de éxito de registro, reserva y cancelación requieren además el campo `msg` esperado. Un `401` con credenciales inválidas confirma el manejo de errores, pero el éxito del flujo autenticado de perfil y citas requiere probarlo con una cuenta válida. Las operaciones de reserva y cancelación deben probarse solo si se acepta modificar datos reales.
+
+### Procedimiento manual por endpoint
+
+Realiza las pruebas que crean/modifican datos solo en una instancia de desarrollo y con cuentas de prueba. En Swagger, usa `Authorize` para añadir el JWT a las operaciones protegidas; la API no define permisos de administrador, por lo que las tres operaciones marcadas como bloqueadas no deben probarse con información personal real.
+
+| Endpoint | Pasos de prueba | Resultado esperado |
+|---|---|---|
+| `POST /login` | En CitasApp, introduce el usuario y contraseña de una cuenta existente y pulsa «Entrar». Para comprobar el error, repite con credenciales inválidas. | Con cuenta válida: `200` con `access_token`, seguido de carga del panel. Credenciales inválidas: `401` JSON. Solo está comprobado el caso negativo. |
+| `POST /register` | En «Crear cuenta», introduce `username`, `password` y, si se desea, `name`, `lastname`, `email`, `phone`, `date` en formato `DD/MM/YYYY`; envía una sola vez. | `201` con `msg` y vuelta al inicio de sesión. No repitas el mismo username: el duplicado responde `409`. No probado aún. |
+| `GET /centers` | Inicia sesión en CitasApp. La carga del panel consulta los centros; confirma en DevTools → Network o compara la lista/directorio con Swagger. | `200` con un array de centros (`name`, `address`, `phone`). Requiere JWT. No probado aún con cuenta válida. |
+| `POST /centers` | **Solo desarrollo aislado:** en Swagger, autoriza un JWT y envía `{"name":"Centro de prueba único","address":"Dirección de prueba","phone":"910000000"}`. | `201` con `msg`; campos requeridos `name` y `address`, `phone` opcional. Escribe en el catálogo compartido; no está expuesto en la app y no debe probarse con datos reales. |
+| `GET /profile` | Inicia sesión en CitasApp y comprueba la petición en DevTools → Network; compara con `GET /profile` autorizado en Swagger. | `200` con los datos del usuario autenticado. Requiere JWT. No probado aún con cuenta válida. |
+| `POST /date/create` | En desarrollo, inicia sesión, selecciona un centro, elige fecha y hora en punto y confirma. Comprueba después «Mis citas». | `201` con `msg`; la cita aparece tras recargar con `GET /date/getByUser`. Cambia datos reales; no probado aún. |
+| `POST /date/getByDay` | **Bloqueado para la interfaz:** solo en base de desarrollo sin datos personales, autoriza JWT en Swagger y envía `{"day":"25/12/2025"}` (formato `DD/MM/YYYY`). | `200` con array de citas de ese día que incluye `username`, `date` y `center`. No probar sobre datos de pacientes; se necesita permiso administrativo real antes de exponerla. |
+| `GET /date/getByUser` | Inicia sesión en CitasApp y revisa «Mis citas» o inspecciona la petición en DevTools → Network. Sin sesión también se puede comprobar el rechazo. | Con JWT: `200` con las citas del usuario; sin JWT: `401 Missing Authorization Header` (esta respuesta negativa ya se observó). Éxito autenticado pendiente. |
+| `POST /date/delete` | En desarrollo, pulsa «Cancelar cita» en una cita propia y acepta la confirmación. Comprueba que desaparece tras la recarga. | `200` con `msg`; la cita deja de aparecer en la lista. Operación destructiva y pendiente de prueba. |
+| `GET /dates` | **Bloqueado para la interfaz:** solo en base de desarrollo sin datos personales, autoriza JWT en Swagger y ejecuta la petición sin body. | `200` con array de todas las citas activas, incluido `username`; no probar sobre datos reales ni exponer hasta que exista permiso administrativo en backend. |
 
 ## Fuentes consultadas
 
