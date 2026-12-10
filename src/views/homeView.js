@@ -1,4 +1,6 @@
 import { FeedbackMessage, updateFeedback } from '../components/FeedbackMessage.js'
+import { AppointmentCard } from '../components/AppointmentCard.js'
+import { CenterDirectory } from '../components/CenterDirectory.js'
 import { ApiError, ApiNetworkError } from '../services/apiClient.js'
 import { cancelAppointment, createAppointment, getMyAppointments } from '../services/appointmentService.js'
 import { getCenters } from '../services/centerService.js'
@@ -227,34 +229,6 @@ function getLocalDateInputValue() {
   return `${year}-${month}-${day}`
 }
 
-function renderAppointmentCard(appointment) {
-  const dateInfo = formatAppointmentDate(appointment.date)
-  const date = escapeHtml(appointment.date)
-  const center = escapeHtml(appointment.center)
-
-  return `
-    <article class="appointment-card">
-      <div class="appointment-date">
-        <strong>${escapeHtml(dateInfo.day)}</strong>
-        <span>${escapeHtml(dateInfo.month)}</span>
-      </div>
-      <div class="appointment-details">
-        <span class="appointment-label">Cita médica</span>
-        <h3>${center || 'Centro sin nombre'}</h3>
-        <p><span class="detail-icon" aria-hidden="true">◷</span> ${escapeHtml(dateInfo.time || appointment.date)}</p>
-      </div>
-      <button
-        class="icon-button cancel-appointment"
-        type="button"
-        data-date="${date}"
-        data-center="${center}"
-        aria-label="Cancelar cita en ${center} el ${date}"
-        title="Cancelar cita"
-      >×</button>
-    </article>
-  `
-}
-
 function renderDashboard(root, { profile, appointments, centers, centersError, message = null }) {
   if (!Array.isArray(appointments)) {
     throw new ApiError('La API devolvió un formato inesperado para la lista de citas.')
@@ -369,7 +343,10 @@ function renderDashboard(root, { profile, appointments, centers, centersError, m
                 ${appointments.length
                   ? [...appointments]
                     .sort((left, right) => (parseAppointmentDate(left.date) ?? 0) - (parseAppointmentDate(right.date) ?? 0))
-                    .map(renderAppointmentCard)
+                    .map((appointment) => AppointmentCard({
+                      ...appointment,
+                      dateParts: formatAppointmentDate(appointment.date),
+                    }))
                     .join('')
                   : `<div class="empty-state"><span class="empty-calendar" aria-hidden="true">▦</span><strong>Tu agenda está despejada</strong><p>Aún no hay citas registradas en tu cuenta.</p><a href="#booking">Pedir mi primera cita</a></div>`}
               </div>
@@ -405,6 +382,7 @@ function renderDashboard(root, { profile, appointments, centers, centersError, m
                 </button>
               </form>
               <p class="booking-disclaimer">La solicitud se enviará al sistema de citas del centro seleccionado.</p>
+              ${CenterDirectory(centers)}
             </section>
           </div>
           <footer class="dashboard-footer">CitasApp <span>·</span> Tu tiempo, mejor organizado</footer>

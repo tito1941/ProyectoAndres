@@ -19,6 +19,11 @@ export function register(userData) {
   return request('/register', {
     method: 'POST',
     body: userData,
+  }).then((result) => {
+    if (!result || typeof result !== 'object' || typeof result.msg !== 'string') {
+      throw new ApiError('La respuesta de /register no contiene el mensaje esperado.')
+    }
+    return result
   })
 }
 

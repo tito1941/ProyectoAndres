@@ -53,7 +53,8 @@ select {
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+summary:focus-visible {
   outline: 3px solid rgb(23 104 245 / 32%);
   outline-offset: 2px;
 }
@@ -1104,6 +1105,96 @@ select:focus-visible {
   font-size: 9px;
 }
 
+.appointment-more {
+  margin-top: 7px;
+  color: #53617a;
+  font-size: 11px;
+}
+
+.appointment-more summary,
+.center-directory summary {
+  width: fit-content;
+  color: #2866cc;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.appointment-more dl {
+  display: grid;
+  gap: 5px;
+  margin: 8px 0 0;
+}
+
+.appointment-detail-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+
+.appointment-detail-row dt {
+  color: #8791a5;
+}
+
+.appointment-detail-row dd {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: #34425e;
+}
+
+.center-directory {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #edf0f5;
+  color: #53617a;
+  font-size: 11px;
+}
+
+.center-directory summary span {
+  display: inline-grid;
+  min-width: 19px;
+  height: 19px;
+  place-items: center;
+  margin-left: 4px;
+  border-radius: 999px;
+  color: #2866cc;
+  background: #edf3ff;
+  font-size: 9px;
+}
+
+.center-directory ul {
+  display: grid;
+  gap: 9px;
+  margin: 11px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.center-directory li {
+  display: grid;
+  gap: 3px;
+  padding: 9px 10px;
+  border: 1px solid #edf0f5;
+  border-radius: 8px;
+  background: #fdfdff;
+}
+
+.center-directory li strong {
+  color: #34425e;
+  font-size: 10px;
+}
+
+.center-directory li span,
+.center-directory li a {
+  color: #818ca2;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.center-directory li a {
+  width: fit-content;
+  text-decoration: none;
+}
+
 .detail-icon {
   margin-right: 3px;
   color: #477dda;
@@ -1499,5 +1590,514 @@ select:focus-visible {
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  font-size: 16px;
+}
+
+.eyebrow,
+.auth-kicker,
+.welcome-row .eyebrow,
+.section-heading .eyebrow {
+  font-size: 12px;
+  letter-spacing: 1.1px;
+}
+
+.primary-button {
+  min-height: 50px;
+  padding-right: 20px;
+  padding-left: 20px;
+  font-size: 15px;
+}
+
+.connection-feedback {
+  font-size: 15px;
+}
+
+.auth-topbar-note,
+.auth-story-footer,
+.visual-caption strong {
+  font-size: 13px;
+}
+
+.visual-caption small {
+  font-size: 12px;
+}
+
+.auth-panel-inner {
+  width: min(100%, 460px);
+}
+
+.auth-panel h2 {
+  font-size: 38px;
+}
+
+.auth-subtitle {
+  font-size: 16px;
+}
+
+.auth-tab {
+  min-height: 48px;
+  font-size: 14px;
+}
+
+.auth-form,
+.booking-form {
+  gap: 18px;
+}
+
+.auth-form label,
+.booking-form label {
+  gap: 8px;
+  font-size: 15px;
+}
+
+.auth-form input,
+.booking-form input,
+.booking-form select {
+  min-height: 52px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+.auth-privacy {
+  font-size: 13px;
+}
+
+.sidebar {
+  padding-right: 20px;
+  padding-left: 20px;
+}
+
+.sidebar-section-label {
+  font-size: 11px;
+}
+
+.side-nav-link {
+  min-height: 50px;
+  font-size: 15px;
+}
+
+.sidebar-help strong,
+.sidebar-user-name strong {
+  font-size: 14px;
+}
+
+.sidebar-help p,
+.sidebar-user-name small {
+  font-size: 13px;
+}
+
+.dashboard-date {
+  font-size: 14px;
+}
+
+.welcome-row .eyebrow {
+  margin-bottom: 8px;
+}
+
+.welcome-row h1 {
+  font-size: clamp(29px, 3vw, 38px);
+}
+
+.welcome-copy {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.welcome-cta {
+  min-height: 50px;
+  font-size: 14px;
+}
+
+.hero-overline {
+  font-size: 12px;
+}
+
+.dashboard-hero-copy > p,
+.hero-action {
+  font-size: 15px;
+}
+
+.hero-action {
+  min-height: 44px;
+}
+
+.summary-card {
+  min-height: 96px;
+  gap: 14px;
+  padding: 17px;
+}
+
+.summary-text small {
+  font-size: 13px;
+}
+
+.summary-text strong {
+  font-size: 21px;
+}
+
+.summary-note {
+  font-size: 11px;
+}
+
+.appointments-panel,
+.booking-panel {
+  padding: 24px;
+}
+
+.section-heading h2 {
+  font-size: 24px;
+}
+
+.appointment-count {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+.appointments-list {
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.appointment-card {
+  gap: 16px;
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.appointment-date {
+  width: 58px;
+  height: 62px;
+  border-radius: 11px;
+}
+
+.appointment-date strong {
+  font-size: 21px;
+}
+
+.appointment-date span,
+.appointment-label {
+  font-size: 11px;
+}
+
+.appointment-details h3 {
+  margin-top: 5px;
+  font-size: 16px;
+}
+
+.appointment-details p {
+  font-size: 14px;
+}
+
+.appointment-more,
+.center-directory {
+  font-size: 14px;
+}
+
+.center-directory li {
+  gap: 5px;
+  padding: 12px;
+}
+
+.center-directory li strong,
+.center-directory li span,
+.center-directory li a {
+  font-size: 14px;
+}
+
+.icon-button {
+  width: 44px;
+  height: 44px;
+}
+
+.empty-state {
+  padding-top: 38px;
+  padding-bottom: 30px;
+}
+
+.empty-state strong {
+  font-size: 16px;
+}
+
+.empty-state p,
+.empty-state a,
+.booking-copy,
+.booking-disclaimer,
+.inline-error {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.booking-form {
+  gap: 16px;
+}
+
+.booking-form label small {
+  font-size: 12px;
+}
+
+.booking-submit {
+  min-height: 52px;
+  font-size: 15px;
+}
+
+.dashboard-footer {
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .auth-story {
+    padding: 22px 26px 28px;
+  }
+
+  .auth-story-content {
+    padding-top: 32px;
+  }
+
+  .auth-story h1 {
+    font-size: clamp(38px, 9vw, 54px);
+    letter-spacing: -2px;
+  }
+
+  .auth-intro {
+    font-size: 16px;
+  }
+
+  .auth-panel {
+    padding: 38px 26px 48px;
+  }
+
+  .dashboard-topbar {
+    height: 70px;
+    padding-right: 22px;
+    padding-left: 22px;
+  }
+
+  .dashboard-topbar .mobile-brand .brand {
+    font-size: 20px;
+  }
+
+  .dashboard-topbar .brand-symbol {
+    width: 38px;
+    height: 38px;
+  }
+
+  .mobile-logout {
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+
+  .dashboard-inner {
+    padding: 30px 22px 26px;
+  }
+
+  .welcome-copy {
+    font-size: 16px;
+  }
+
+  .dashboard-hero {
+    min-height: 210px;
+    padding: 26px;
+  }
+
+  .dashboard-hero-copy {
+    max-width: 72%;
+  }
+
+  .dashboard-hero-copy h2 {
+    font-size: clamp(22px, 5vw, 28px);
+  }
+
+  .summary-grid {
+    gap: 12px;
+  }
+
+  .summary-card {
+    min-height: 92px;
+    padding: 14px;
+  }
+
+  .appointments-panel,
+  .booking-panel {
+    padding: 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-story {
+    padding: 18px 20px 24px;
+  }
+
+  .auth-story-content {
+    padding-top: 27px;
+  }
+
+  .auth-story h1 {
+    font-size: clamp(36px, 10vw, 44px);
+    letter-spacing: -1.7px;
+  }
+
+  .auth-intro {
+    margin-top: 14px;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .auth-visual {
+    width: min(100%, 340px);
+  }
+
+  .auth-panel {
+    padding: 34px 20px 42px;
+  }
+
+  .auth-panel h2 {
+    font-size: 34px;
+  }
+
+  .auth-subtitle {
+    font-size: 15px;
+  }
+
+  .auth-form,
+  .booking-form {
+    gap: 16px;
+  }
+
+  .form-row {
+    gap: 16px;
+  }
+
+  .dashboard-topbar {
+    padding: 0 16px;
+  }
+
+  .dashboard-inner {
+    padding: 24px 16px 24px;
+  }
+
+  .welcome-row {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .welcome-row h1 {
+    font-size: 29px;
+  }
+
+  .welcome-cta {
+    width: 100%;
+    min-height: 52px;
+    font-size: 15px;
+  }
+
+  .dashboard-hero {
+    min-height: 205px;
+    padding: 22px;
+  }
+
+  .dashboard-hero-copy {
+    max-width: 77%;
+  }
+
+  .dashboard-hero-copy h2 {
+    font-size: 21px;
+    line-height: 1.25;
+  }
+
+  .dashboard-hero-copy > p,
+  .hero-action {
+    font-size: 14px;
+  }
+
+  .hero-action {
+    margin-top: 12px;
+  }
+
+  .dashboard-hero-art {
+    right: -34px;
+    transform: translateY(-50%) scale(0.58);
+  }
+
+  .summary-grid {
+    gap: 9px;
+  }
+
+  .summary-card {
+    min-height: 88px;
+    gap: 9px;
+    padding: 11px;
+  }
+
+  .summary-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .summary-text small {
+    font-size: 12px;
+    white-space: normal;
+  }
+
+  .summary-text strong {
+    font-size: 19px;
+  }
+
+  .appointments-panel,
+  .booking-panel {
+    padding: 19px 16px;
+  }
+
+  .section-heading h2 {
+    font-size: 22px;
+  }
+
+  .appointment-card {
+    gap: 11px;
+    padding: 12px;
+  }
+
+  .appointment-date {
+    width: 52px;
+    height: 57px;
+  }
+
+  .appointment-details h3 {
+    font-size: 14px;
+  }
+
+  .appointment-details p {
+    font-size: 13px;
+  }
+
+  .appointment-more,
+  .center-directory {
+    font-size: 13px;
+  }
+
+  .appointment-more summary,
+  .center-directory summary {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .booking-form {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-form > div,
+  .booking-submit {
+    grid-column: auto;
+  }
+
+  .booking-submit {
+    width: 100%;
   }
 }

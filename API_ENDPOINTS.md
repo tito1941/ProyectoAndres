@@ -23,39 +23,39 @@ Este inventario se mantiene desde el **Día 1**. Las rutas se han contrastado co
 
 ## Endpoints
 
-| Estado de integración | Método y ruta | Propósito | Parámetros | Body JSON | Respuesta esperada | JWT | Fuente |
+| Estado en Día 3 | Método y ruta | Propósito | Parámetros | Body JSON | Respuesta esperada | JWT | Fuente |
 |---|---|---|---|---|---|---|---|
-| Implementado | `POST /login` | Iniciar sesión y obtener token | Ninguno | Requeridos: `username`, `password` (string) | `200`: `{ access_token }`; `401`: `{ error }`; código también devuelve `400` si falta JSON | No en el código | [auth/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/auth/routes.py) |
-| Implementado | `POST /register` | Registrar usuario | Ninguno | Requeridos: `username`, `password` (string). Opcionales: `name`, `lastname`, `email`, `phone` (string), `date` (string DD/MM/YYYY) | `201`: `{ msg }`; errores `400` (JSON/fecha), `409` (username duplicado), `422` (faltan campos) | No en el código | [auth/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/auth/routes.py) |
-| Implementado | `POST /centers` | Crear centro médico | Ninguno | Requeridos: `name`, `address` (string). Opcional: `phone` (string) | `201`: `{ msg }`; `400` (JSON), `409` (nombre existente), `422` (campos requeridos) | Sí | [centros/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/centros/routes.py) |
-| Implementado | `GET /centers` | Obtener todos los centros | Ninguno | No aplica | `200`: array de objetos con `name`, `address` y `phone` cuando exista | Sí | [centros/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/centros/routes.py) |
-| Implementado | `GET /profile` | Obtener perfil del usuario autenticado | Ninguno | No aplica | `200`: objeto con `username`, `name`, `lastname`, `email`, `phone`, `date`; `404`: `{ error }` si no existe | Sí | [usuarios/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/usuarios/routes.py) |
-| Implementado | `POST /date/create` | Reservar una cita | Ninguno | Requeridos: `center` (string), `date` (string DD/MM/YYYY HH:00:00) | `201`: `{ msg }`; `400` (JSON, fecha o centro), `409` (franja ocupada), `422` (campos requeridos) | Sí | [citas/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/citas/routes.py) |
-| Implementado | `POST /date/getByDay` | Consultar citas de un día | Ninguno | Requerido: `day` (string DD/MM/YYYY) | `200`: array de citas con `username`, `date`, `center`; `400`: JSON/fecha ausente o inválida | Sí | [citas/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/citas/routes.py) |
-| Implementado | `GET /date/getByUser` | Consultar citas activas del usuario autenticado | Ninguno | No aplica | `200`: array de citas con `username`, `date`, `center`, `created_at` | Sí | [citas/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/citas/routes.py) |
-| Implementado | `POST /date/delete` | Cancelar una cita propia | Ninguno | Requeridos: `date` (DD/MM/YYYY HH:00:00), `center` (string) | `200`: `{ msg }`; `400` (JSON/fecha), `401` (no es del usuario), `404` (no encontrada; según implementación), `422` (campos requeridos) | Sí | [citas/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/citas/routes.py) |
-| Implementado | `GET /dates` | Obtener todas las citas activas | Ninguno | No aplica | `200`: array de citas con `username`, `date`, `center`, `created_at` | Sí | [citas/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/citas/routes.py) |
+| Implementado en interfaz | `POST /login` | Iniciar sesión y obtener token | Ninguno | Requeridos: `username`, `password` (string) | `200`: `{ access_token }`; `401`: `{ error }`; código también devuelve `400` si falta JSON | No en el código | [auth/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/auth/routes.py) |
+| Implementado en interfaz | `POST /register` | Registrar usuario | Ninguno | Requeridos: `username`, `password` (string). Opcionales: `name`, `lastname`, `email`, `phone` (string), `date` (string DD/MM/YYYY) | `201`: `{ msg }`; errores `400` (JSON/fecha), `409` (username duplicado), `422` (faltan campos) | No en el código | [auth/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/auth/routes.py) |
+| Servicio implementado; interfaz pendiente | `POST /centers` | Crear centro médico | Ninguno | Requeridos: `name`, `address` (string). Opcional: `phone` (string) | `201`: `{ msg }`; `400` (JSON), `409` (nombre existente), `422` (campos requeridos) | Sí | [centros/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/centros/routes.py) |
+| Implementado en interfaz | `GET /centers` | Obtener todos los centros | Ninguno | No aplica | `200`: array de objetos con `name`, `address` y `phone` cuando exista | Sí | [centros/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/centros/routes.py) |
+| Implementado en interfaz | `GET /profile` | Obtener perfil del usuario autenticado | Ninguno | No aplica | `200`: objeto con `username`, `name`, `lastname`, `email`, `phone`, `date`; `404`: `{ error }` si no existe | Sí | [usuarios/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/usuarios/routes.py) |
+| Implementado en interfaz | `POST /date/create` | Reservar una cita | Ninguno | Requeridos: `center` (string), `date` (string DD/MM/YYYY HH:00:00) | `201`: `{ msg }`; `400` (JSON, fecha o centro), `409` (franja ocupada), `422` (campos requeridos) | Sí | [citas/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/citas/routes.py) |
+| Pendiente en interfaz | `POST /date/getByDay` | Consultar citas de un día | Ninguno | Requerido: `day` (string DD/MM/YYYY) | `200`: array de citas con `username`, `date`, `center`; `400`: JSON/fecha ausente o inválida | Sí | [citas/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/citas/routes.py) |
+| Implementado en interfaz | `GET /date/getByUser` | Consultar citas activas del usuario autenticado | Ninguno | No aplica | `200`: array de citas con `username`, `date`, `center`, `created_at` | Sí | [citas/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/citas/routes.py) |
+| Implementado en interfaz | `POST /date/delete` | Cancelar una cita propia | Ninguno | Requeridos: `date` (DD/MM/YYYY HH:00:00), `center` (string) | `200`: `{ msg }`; `400` (JSON/fecha), `401` (no es del usuario), `404` (no encontrada; según implementación), `422` (campos requeridos) | Sí | [citas/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/citas/routes.py) |
+| Pendiente en interfaz | `GET /dates` | Obtener todas las citas activas | Ninguno | No aplica | `200`: array de citas con `username`, `date`, `center`, `created_at` | Sí | [citas/routes.py](https://github.com/andriufit/api-citas-flask/blob/e4fb3d7e63c9522a33c63424443749d69fc99ad4/app/blueprints/citas/routes.py) |
 
-## Seguimiento de cobertura
+## Seguimiento de integración y pruebas
 
-Marca los estados de integración y prueba por separado:
+- **Pendiente**: el endpoint todavía no tiene una acción accesible desde la interfaz.
+- **Implementado**: la vista ofrece la acción y utiliza el servicio indicado.
+- **Probado**: petición real satisfactoria verificada y contrastada con Swagger. Las pruebas negativas (por ejemplo, `401` sin token) se describen en el resultado, pero no marcan el endpoint como probado.
 
-- **Pendiente**: aún no integrado.
-- **Implementado**: integrado en la interfaz/servicio.
-- **Probado**: petición real verificada y resultado contrastado con Swagger.
+| Endpoint | Vista/acción | Servicio | Implementado | Probado | Resultado de la prueba real |
+|---|---|---|---:|---:|---|
+| `POST /login` | Formulario «Iniciar sesión» | `src/services/authService.js` | [x] | [ ] | El navegador envió credenciales de prueba no válidas y recibió el `401` JSON esperado; login válido pendiente |
+| `POST /register` | Formulario «Crear cuenta» | `src/services/authService.js` | [x] | [ ] | Pendiente de probar con una cuenta de prueba; crea datos en el backend |
+| `POST /centers` | Sin formulario en Día 3; operación de gestión pendiente para Día 4 | `src/services/centerService.js` | [ ] | [ ] | La función de servicio existe; no se ha enviado una petición real |
+| `GET /centers` | Selector de reserva y directorio desplegable de centros | `src/services/centerService.js` | [x] | [ ] | Pendiente de probar con JWT válido |
+| `GET /profile` | Nombre de bienvenida del panel | `src/services/userService.js` | [x] | [ ] | Requiere login válido; aún no probado con una cuenta autenticada |
+| `POST /date/create` | Formulario «Pedir una cita» | `src/services/appointmentService.js` | [x] | [ ] | Pendiente de probar; reserva datos reales en el backend |
+| `POST /date/getByDay` | Sin vista en Día 3 | `src/services/appointmentService.js` | [ ] | [ ] | La ruta devuelve citas con `username`; se difiere su exposición en la vista de paciente porque el resultado no está limitado al usuario autenticado |
+| `GET /date/getByUser` | Listado «Mis citas» y detalle expandible de cada cita | `src/services/appointmentService.js` | [x] | [ ] | Sin JWT devuelve el `401 Missing Authorization Header` esperado; resultado autenticado pendiente |
+| `POST /date/delete` | Botón «Cancelar cita» con confirmación y recarga | `src/services/appointmentService.js` | [x] | [ ] | Pendiente de probar; modifica datos reales y exige confirmar antes de ejecutarse |
+| `GET /dates` | Sin vista en Día 3 | `src/services/appointmentService.js` | [ ] | [ ] | Se difiere del panel de paciente: devuelve citas de todos los usuarios; revisar el uso en Día 4 |
 
-| Endpoint | Implementado | Probado | Resultado de la prueba real |
-|---|---:|---:|---|
-| `POST /login` | [x] | [x] | Probado desde el navegador: credenciales de prueba no válidas devuelven el `401` esperado; éxito con cuenta válida pendiente |
-| `POST /register` | [x] | [ ] | Pendiente de probar; crea datos en el backend |
-| `POST /centers` | [x] | [ ] | Pendiente de probar; crea datos en el backend |
-| `GET /centers` | [x] | [ ] | Pendiente de probar con JWT |
-| `GET /profile` | [x] | [ ] | La vista lo prueba después de un login válido |
-| `POST /date/create` | [x] | [ ] | Pendiente de probar; reserva datos en el backend |
-| `POST /date/getByDay` | [x] | [ ] | Pendiente de probar con JWT |
-| `GET /date/getByUser` | [x] | [x] | Confirmado en vivo: sin JWT devuelve `401 Missing Authorization Header`; éxito autenticado pendiente |
-| `POST /date/delete` | [x] | [ ] | Pendiente de probar; modifica una cita en el backend |
-| `GET /dates` | [x] | [ ] | Pendiente de probar con JWT |
+No hay un endpoint de detalle individual de cita: «Ver detalles» expande los campos recibidos por `GET /date/getByUser`; no genera una petición ni una ruta inventada. `POST /date/getByDay` y `GET /dates` no se exponen en la interfaz de paciente mientras sus respuestas incluyan citas de otros usuarios. Tener JWT no equivale a tener un rol de administrador ni reemplaza la autorización del backend.
 
 ## Cliente HTTP y comprobación manual
 
@@ -66,9 +66,10 @@ Marca los estados de integración y prueba por separado:
 5. En el acceso de CitasApp, inicia sesión con una cuenta existente. El formulario llama `POST /login` con `{ "username": "...", "password": "..." }`, toma `access_token` en memoria y después consulta `GET /profile`, `GET /date/getByUser` y `GET /centers` con `Authorization: Bearer <token>`.
 6. El panel muestra el perfil, las citas reales de esa cuenta y los centros que devuelve el backend. La contraseña se borra al enviar el formulario; «Salir» elimina el token de memoria. No se guarda ninguno de los dos en el navegador.
 7. Si no tienes cuenta, usa «Crear cuenta» en la propia página. Envía los campos del formulario a `POST /register`; al completarse, vuelve al acceso para iniciar sesión. No se crean datos de prueba automáticamente.
-8. En «Pedir una cita», elige centro, fecha y hora en punto. La acción llama `POST /date/create` y vuelve a leer las citas del usuario. La cancelación pide confirmación y después llama `POST /date/delete`. Son acciones reales sobre la cuenta y el backend.
+8. En «Mis citas», expande «Ver detalles» en una cita para consultar los campos recibidos por `GET /date/getByUser`; en «Pedir una cita», abre «Ver centros disponibles» para revisar las direcciones y teléfonos devueltos por `GET /centers`.
+9. En «Pedir una cita», elige centro, fecha y hora en punto. La acción llama `POST /date/create` y vuelve a leer las citas del usuario. La cancelación pide confirmación y después llama `POST /date/delete`. Son acciones reales sobre la cuenta y el backend.
 
-El cliente central maneja errores de red, estados HTTP no satisfactorios, JSON inválido, texto y cuerpos vacíos. Un `401` con credenciales inválidas confirma el manejo de errores, pero el éxito del flujo autenticado de perfil y citas requiere probarlo con una cuenta válida. Las operaciones de reserva y cancelación deben probarse solo si se acepta modificar datos reales.
+El cliente central maneja errores de red, estados HTTP no satisfactorios, JSON inválido, texto y cuerpos vacíos. Los mensajes de éxito de registro, reserva y cancelación requieren además el campo `msg` esperado. Un `401` con credenciales inválidas confirma el manejo de errores, pero el éxito del flujo autenticado de perfil y citas requiere probarlo con una cuenta válida. Las operaciones de reserva y cancelación deben probarse solo si se acepta modificar datos reales.
 
 ## Fuentes consultadas
 
