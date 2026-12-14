@@ -10,5 +10,10 @@
   },
   "devDependencies": {
     "vite": "^8.4.0"
+  },
+  "dependencies": {
+    "date-fns": "4.4.0",
+    "imask": "7.6.1",
+    "sweetalert2": "11.26.27"
   }
 }

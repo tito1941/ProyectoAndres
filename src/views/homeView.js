@@ -1,3 +1,7 @@
+import IMask from 'imask'
+import Swal from 'sweetalert2'
+import 'sweetalert2/dist/sweetalert2.min.css'
+import { format, isValid, parse } from 'date-fns'
 import { FeedbackMessage, updateFeedback } from '../components/FeedbackMessage.js'
 import { AppointmentCard } from '../components/AppointmentCard.js'
 import { CenterDirectory } from '../components/CenterDirectory.js'
@@ -96,6 +100,11 @@ function renderAuthScreen(root, mode = 'login', notice = null) {
     </main>
   `
 
+  const birthDateInput = root.querySelector('#auth-form input[name="date"]')
+  if (birthDateInput) {
+    IMask(birthDateInput, { mask: '00/00/0000' })
+  }
+
   const feedback = root.querySelector('#auth-feedback')
   if (notice) {
     updateFeedback(feedback, notice.message, notice.tone)
@@ -121,6 +130,11 @@ function renderAuthScreen(root, mode = 'login', notice = null) {
           throw new Error('Las contraseñas no coinciden.')
         }
 
+        const birthDate = String(formData.get('date') ?? '').trim()
+        if (birthDate && !parseExact(birthDate, 'dd/MM/yyyy')) {
+          throw new Error('Introduce una fecha de nacimiento válida en formato DD/MM/AAAA.')
+        }
+
         const userData = {
           username: String(formData.get('username')).trim(),
           password: password.value,
@@ -128,7 +142,7 @@ function renderAuthScreen(root, mode = 'login', notice = null) {
           lastname: String(formData.get('lastname') ?? '').trim(),
           email: String(formData.get('email') ?? '').trim(),
           phone: String(formData.get('phone') ?? '').trim(),
-          date: String(formData.get('date') ?? '').trim(),
+          date: birthDate,
         }
         password.value = ''
         form.elements.namedItem('passwordConfirmation').value = ''
@@ -180,23 +194,14 @@ function renderAuthScreen(root, mode = 'login', notice = null) {
   })
 }
 
-function parseAppointmentDate(value) {
-  const match = /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):00:00$/.exec(value ?? '')
-  if (!match) {
-    return null
-  }
+function parseExact(value, pattern) {
+  const date = parse(value, pattern, new Date(2000, 0, 1))
+  return isValid(date) && format(date, pattern) === value ? date : null
+}
 
-  const [, day, month, year, hour] = match
-  const date = new Date(Number(year), Number(month) - 1, Number(day), Number(hour))
-  if (
-    date.getFullYear() !== Number(year)
-    || date.getMonth() !== Number(month) - 1
-    || date.getDate() !== Number(day)
-    || date.getHours() !== Number(hour)
-  ) {
-    return null
-  }
-  return date
+function parseAppointmentDate(value) {
+  if (typeof value !== 'string' || !value.endsWith(':00:00')) return null
+  return parseExact(value, 'dd/MM/yyyy HH:mm:ss')
 }
 
 function formatAppointmentDate(value) {
@@ -460,12 +465,22 @@ function renderDashboard(root, { profile, appointments, centers, centersError, m
       date: button.dataset.date,
       center: button.dataset.center,
     }
-    if (!window.confirm(`¿Quieres cancelar la cita en ${appointment.center} del ${appointment.date}?`)) {
+    button.disabled = true
+    const feedback = root.querySelector('#appointments-feedback')
+    const { isConfirmed } = await Swal.fire({
+      title: '¿Cancelar la cita?',
+      text: `Cita en ${appointment.center} del ${appointment.date}.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, cancelar cita',
+      cancelButtonText: 'Conservar cita',
+      focusCancel: true,
+    })
+    if (!isConfirmed) {
+      button.disabled = false
       return
     }
 
-    button.disabled = true
-    const feedback = root.querySelector('#appointments-feedback')
     updateFeedback(feedback, 'Cancelando la cita…', 'loading')
     try {
       await cancelAppointment(appointment)
